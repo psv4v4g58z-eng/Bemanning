@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Bemanning</title>
+<style>
+  :root{
+    --bg:#f3ede1;
+    --surface:#fffdf8;
+    --surface-2:#f7f1e5;
+    --border:#e2d6c2;
+    --border-strong:#c9b797;
+    --text:#2b2620;
+    --muted:#71665a;
+    --faint:#9c8e7c;
+    --accent:#14666b;
+    --accent-hover:#0f5257;
+    --accent-bg:#dceeed;
+    --header-bg:#174e5a;
+    --header-muted:#bcd6dc;
+    --amber:#f0b429;
+    --amber-text:#3a2a00;
+    --today-strong:#b45309;
+    --today-bg:#fdf0d5;
+    --holiday:#a52a21;
+    --holiday-bg:#fbeae7;
+    --danger:#a52a21;
+    --radius:10px;
+  }
+  /* En accentfärg per butik */
+  .store-0{--store:#2b6cb0;--store-soft:#e1edf9;--store-ink:#1d4e79} /* Barkarby – blå */
+  .store-1{--store:#178a6c;--store-soft:#dcf2ea;--store-ink:#0f5f4b} /* Sickla – grön */
+  .store-2{--store:#c77414;--store-soft:#fbeed3;--store-ink:#8a4d08} /* Bromma – orange */
+  .store-3{--store:#6d5bd0;--store-soft:#e9e5fb;--store-ink:#46339e} /* Norsborg – lila */
+  .store-4{--store:#c94f6d;--store-soft:#fbe3e9;--store-ink:#8e2f47} /* Länna – rosa */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1a1713;
+      --surface:#26211b;
+      --surface-2:#2e2820;
+      --border:#443a2f;
+      --border-strong:#5d5040;
+      --text:#f0e9dd;
+      --muted:#b8ab99;
+      --faint:#8d7f6d;
+      --accent:#5fc4c9;
+      --accent-hover:#7fd2d7;
+      --accent-bg:#1e3a3d;
+      --header-bg:#0f333d;
+      --header-muted:#9dbec7;
+      --today-strong:#d97706;
+      --today-bg:#3a2c14;
+      --holiday:#e08a82;
+      --holiday-bg:#3d2320;
+      --danger:#e08a82;
+    }
+    .store-0{--store:#6aa9e0;--store-soft:#22364d;--store-ink:#a9cdf2}
+    .store-1{--store:#3cb894;--store-soft:#1d3d33;--store-ink:#8fe0c6}
+    .store-2{--store:#e09a3a;--store-soft:#42300f;--store-ink:#f5c877}
+    .store-3{--store:#9a8ae8;--store-soft:#322b52;--store-ink:#c4baf5}
+    .store-4{--store:#e07d97;--store-soft:#452430;--store-ink:#f3aec0}
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
+  input{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px 40px}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    position:sticky;top:0;z-index:20;
+    background:var(--header-bg);color:#fff;
+  }
+  .toolbar-inner{
+    max-width:1120px;margin:0 auto;padding:16px 20px 14px;
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
+  }
+  .week-title{margin-right:auto;min-width:0}
+  .week-title h1{margin:0;font-size:23px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+  .week-title p{margin:2px 0 0;font-size:13.5px;color:var(--header-muted)}
+  .nav-group{display:flex;border-radius:8px;overflow:hidden;background:#fff;color:#22303a}
+  .nav-group button{padding:7px 14px;font-size:14px;font-weight:600;border-left:1px solid #e3ddd2}
+  .nav-group button:first-child{border-left:0}
+  .nav-group button:hover{background:#f3ede1}
+  .nav-group #todayBtn{color:var(--today-strong)}
+  .btn{
+    padding:7px 14px;font-size:14px;font-weight:600;
+    background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;
+  }
+  .btn:hover{background:var(--surface-2)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-hover)}
+  @media (prefers-color-scheme: dark){.btn-primary{color:#0d2226}}
+  .toolbar .btn{background:var(--amber);border-color:var(--amber);color:var(--amber-text)}
+  .toolbar .btn:hover{background:#f7c04a}
+
+  /* ---------- Butikssammanfattning ---------- */
+  .summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .summary-card{
+    flex:1 1 150px;background:var(--surface);
+    border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    text-align:left;-webkit-tap-highlight-color:transparent;
+  }
+  .summary-card:hover{border-color:var(--store);background:var(--store-soft)}
+  .summary-card.is-active{
+    background:var(--store-soft);border-color:var(--store);
+    box-shadow:inset 0 0 0 1px var(--store);
+  }
+  .summary-card .s-name{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:var(--store-ink)}
+  .summary-card .s-dot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--store)}
+  .summary-card .s-chevron{flex:none;font-size:17px;font-weight:700;line-height:1;color:var(--store)}
+
+  .overview-head{margin:22px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+  .overview-head h2{margin:0;font-size:17px;font-weight:700}
+  .overview-head p{margin:0;font-size:13.5px;color:var(--muted)}
+
+  .hint{
+    margin:0 0 12px;padding:11px 14px;font-size:14px;color:var(--muted);
+    background:var(--today-bg);border:1px solid var(--amber);border-radius:var(--radius);
+  }
+  .hint strong{color:var(--text);font-weight:650}
+
+  /* ---------- Egen butiksvy ---------- */
+  .store-view{display:none;margin-top:18px}
+  body.is-store-view .store-view{display:block}
+  body.is-store-view .overview-head,
+  body.is-store-view .grid-card,
+  body.is-store-view .mobile-view,
+  body.is-store-view .todo-card,
+  body.is-store-view .foot-note{display:none}
+  .store-view-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:6px}
+  .back-btn{
+    padding:8px 14px;font-size:14px;font-weight:650;
+    background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .back-btn:hover{background:var(--surface-2)}
+  .store-view-title{
+    margin:0;display:flex;align-items:center;gap:9px;
+    font-size:23px;font-weight:750;letter-spacing:-.01em;color:var(--store-ink);
+  }
+  .store-view-title .s-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--store)}
+  .store-view-hint{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+  .store-week{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch}
+  .store-day{
+    background:var(--surface);border:1px solid var(--border-strong);
+    border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;min-width:0;
+  }
+  .store-day.is-today{border-color:var(--today-strong);box-shadow:0 0 0 1.5px var(--today-strong)}
+  .store-day .day-head{border-bottom:1px solid var(--border)}
+  .store-day .cell{flex:1;min-height:190px}
+
+  /* ---------- Desktop grid ---------- */
+  .grid-card{
+    background:var(--surface);
+    border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;
+  }
+  .grid{display:grid;grid-template-columns:150px repeat(5,1fr)}
+  .grid > div{border-top:1px solid var(--border);border-left:1px solid var(--border);min-width:0}
+  .grid > div:nth-child(-n+6){border-top:0}
+  .grid > div:nth-child(6n+1){border-left:0}
+  .head-cell{background:var(--surface-2);padding:10px 12px;display:flex;align-items:center}
+  .head-cell .store-head{font-size:13px;font-weight:650;color:var(--muted)}
+  .day-head{padding:9px 12px 10px;background:var(--surface-2)}
+  .day-head .day-name{font-size:14.5px;font-weight:700}
+  .day-head .day-date{font-size:13px;color:var(--muted);font-weight:400;margin-left:5px}
+  .day-head .day-meta{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+  .day-head.is-today{background:var(--today-strong);color:#fff}
+  .day-head.is-today .day-date,.day-head.is-today .day-meta{color:#fde8cd}
+  .today-pill{
+    display:inline-block;padding:0 7px;border-radius:999px;
+    background:#fff;color:var(--today-strong);font-weight:700;font-size:11.5px;
+  }
+  .day-head.is-holiday .day-name{color:var(--holiday)}
+  .day-head.is-today.is-holiday .day-name{color:#fff}
+  .holiday-name{color:var(--holiday);font-weight:650}
+  .day-head.is-today .holiday-name{color:#ffd9d4}
+  .store-cell{padding:12px;background:var(--store-soft);display:flex;align-items:center}
+  .store-cell .store-name{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:var(--store-ink)}
+  .store-cell .s-dot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--store)}
+  .cell{
+    padding:8px;min-height:104px;display:flex;flex-direction:column;gap:5px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+    background:var(--surface);
+    background:color-mix(in srgb, var(--store-soft) 38%, var(--surface));
+  }
+  .cell.is-today{
+    background:var(--today-bg);
+    background:color-mix(in srgb, var(--today-bg) 72%, var(--store-soft));
+    box-shadow:inset 0 0 0 2px var(--today-strong);
+  }
+  .cell.is-holiday{background:var(--holiday-bg)}
+  .add-btn{
+    margin-top:auto;align-self:flex-start;padding:4px 9px;min-height:32px;
+    font-size:13px;font-weight:550;color:var(--faint);border-radius:999px;text-align:left;
+  }
+  .cell:hover .add-btn,.add-btn:focus-visible{color:var(--store-ink);background:var(--store-soft)}
+  @media (hover:none){.add-btn{color:var(--muted)}}
+
+  /* ---------- Namnchip ---------- */
+  .chip{
+    display:flex;align-items:center;gap:1px;
+    background:var(--store-soft);
+    border:1px solid var(--store);
+    border-color:color-mix(in srgb, var(--store) 55%, transparent);
+    color:var(--store-ink);
+    border-radius:999px;padding:2px 3px 2px 4px;min-height:34px;
+    user-select:none;-webkit-user-select:none;
+  }
+  .chip .chip-grip{
+    flex:none;width:26px;min-height:30px;padding:0;
+    font-size:13px;line-height:1;color:var(--store);
+    border-radius:999px;cursor:grab;touch-action:none;
+  }
+  .chip .chip-grip:active{cursor:grabbing}
+  .chip .chip-grip:hover{background:var(--surface)}
+  .chip .chip-name{
+    flex:1;min-width:0;text-align:left;padding:3px 2px;min-height:30px;
+    font-size:14px;font-weight:600;color:var(--store-ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .chip .chip-del{
+    flex:none;width:28px;min-height:30px;padding:0;font-size:16px;line-height:1;
+    color:var(--store);border-radius:999px;opacity:.75;
+  }
+  .chip .chip-del:hover{color:var(--danger);background:var(--surface);opacity:1}
+  .chip.is-moving{outline:2px solid var(--store);outline-offset:1px;background:var(--surface)}
+  .chip.is-drag-source{opacity:.4}
+  .name-input{
+    width:100%;padding:6px 10px;font-size:14px;min-height:36px;
+    background:var(--surface);border:1px solid var(--accent);border-radius:8px;outline:none;
+  }
+  .input-hint{font-size:11px;color:var(--muted);padding:0 2px}
+
+  /* Dra & släpp / flyttläge */
+  [data-cell].drop-active{outline:2px dashed var(--accent);outline-offset:-5px;background:var(--accent-bg) !important}
+  body.is-moving [data-cell]{cursor:pointer}
+  body.is-moving [data-cell]:hover{outline:2px dashed var(--accent);outline-offset:-5px}
+  .drag-ghost{
+    position:fixed;left:0;top:0;z-index:70;pointer-events:none;
+    padding:8px 16px;border-radius:999px;
+    background:var(--store-soft);border:1.5px solid var(--store);color:var(--store-ink);
+    font-size:14.5px;font-weight:700;white-space:nowrap;
+    box-shadow:0 6px 20px rgba(40,30,10,.28);
+  }
+  .move-bar{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:55;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);
+    background:var(--header-bg);color:#fff;border-radius:10px;padding:10px 16px;
+    font-size:14.5px;box-shadow:0 6px 22px rgba(0,0,0,.3);
+  }
+  .move-bar[hidden]{display:none}
+  .move-bar button{color:var(--amber);font-weight:700;padding:4px 2px;min-height:32px;white-space:nowrap}
+
+  /* ---------- Mobil: hela veckan, dag för dag ---------- */
+  .mobile-view{display:none}
+  .day-jump{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:4px}
+  .day-jump button{
+    padding:7px 2px 6px;border-radius:8px;background:var(--surface);
+    border:1px solid var(--border);text-align:center;line-height:1.25;
+  }
+  .day-jump .j-day{display:block;font-size:13.5px;font-weight:700}
+  .day-jump .j-date{display:block;font-size:11.5px;color:var(--muted)}
+  .day-jump button.is-today{background:var(--today-strong);border-color:var(--today-strong);color:#fff}
+  .day-jump button.is-today .j-date{color:#fde8cd}
+  .day-jump button.is-holiday .j-day{color:var(--holiday)}
+  .day-jump button.is-today.is-holiday .j-day{color:#fff}
+  .day-section{
+    margin-top:14px;background:var(--surface);
+    border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;
+    scroll-margin-top:190px;
+  }
+  .day-section.is-today{border-color:var(--today-strong);box-shadow:0 0 0 1.5px var(--today-strong)}
+  .day-section-head{
+    display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;
+    padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);
+  }
+  .day-section.is-today .day-section-head{background:var(--today-strong);color:#fff}
+  .day-section-head .ds-name{font-size:15.5px;font-weight:700}
+  .day-section-head .ds-date{font-size:13px;color:var(--muted)}
+  .day-section.is-today .ds-date{color:#fde8cd}
+  .day-section-head .holiday-name{font-size:13px}
+  .day-section.is-today .holiday-name{color:#ffd9d4}
+  .store-row{
+    display:grid;grid-template-columns:94px 1fr;align-items:stretch;
+    border-top:1px solid var(--border);min-height:56px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .store-row:first-of-type{border-top:0}
+  .store-row.is-holiday{background:var(--holiday-bg)}
+  .store-row-label{
+    padding:10px 10px;background:var(--store-soft);
+    display:flex;flex-direction:column;justify-content:center;gap:1px;
+  }
+  .store-row-label .store-name{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--store-ink);line-height:1.2}
+  .store-row-label .s-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--store)}
+  .store-row-body{padding:8px 10px;display:flex;align-items:center}
+  .store-row .chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}
+  .store-row .chip{min-height:38px;max-width:100%}
+  .store-row .chip .chip-grip{width:30px;min-height:34px;font-size:14px}
+  .store-row .chip .chip-name{min-height:34px;flex:none;max-width:150px}
+  .store-row .chip .chip-del{width:32px;min-height:34px}
+  .store-row .add-btn{margin:0;color:var(--store-ink);background:var(--store-soft);font-weight:600;padding:6px 12px;min-height:36px}
+  .store-row .name-input{flex:1 1 150px;width:auto}
+  .store-row .input-hint{flex:1 1 100%}
+
+  @media (max-width:720px){
+    .wrap{padding:0 12px 32px}
+    .toolbar-inner{padding:13px 12px 12px}
+    .week-title{flex:1 1 100%}
+    .week-title h1{font-size:21px}
+    .nav-group{flex:1 1 auto}
+    .nav-group button{flex:1;padding:8px 5px;font-size:13.5px;white-space:nowrap}
+    .toolbar .btn{padding:8px 10px;font-size:13.5px;white-space:nowrap}
+    .summary{margin-top:14px}
+    .summary-card{flex:1 1 29%;padding:9px 11px}
+    .summary-card .s-name{font-size:13.5px}
+    .overview-head{margin-top:18px}
+    .grid-card{display:none}
+    .mobile-view{display:block}
+    .store-view{margin-top:14px}
+    .store-view-title{font-size:21px}
+    .store-week{grid-template-columns:1fr}
+    .store-day .cell{min-height:78px}
+  }
+
+  /* ---------- Att göra ---------- */
+  .todo-card{
+    margin-top:26px;background:var(--surface);
+    border:1px solid var(--border);border-top:3px solid var(--accent);
+    border-radius:var(--radius);padding:16px 18px 10px;
+  }
+  .todo-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+  .todo-head h2{margin:0;font-size:16px;font-weight:700}
+  .todo-head .todo-count{font-size:13px;color:var(--muted)}
+  .todo-head .clear-done{margin-left:auto;font-size:13px;color:var(--accent);font-weight:600;padding:4px 6px;min-height:32px}
+  .todo-head .clear-done:hover{text-decoration:underline}
+  .todo-form{display:flex;gap:8px;margin-bottom:6px}
+  .todo-form input{
+    flex:1;min-width:0;padding:8px 12px;font-size:15px;min-height:40px;
+    background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;outline:none;
+  }
+  .todo-form input:focus{border-color:var(--accent)}
+  .todo-list{list-style:none;margin:0;padding:0}
+  .todo-item{display:flex;align-items:center;gap:6px;border-top:1px solid var(--border)}
+  .todo-item label{
+    flex:1;display:flex;align-items:center;gap:11px;
+    padding:10px 2px;min-height:44px;cursor:pointer;font-size:15px;min-width:0;
+  }
+  .todo-item input[type="checkbox"]{width:19px;height:19px;flex:none;accent-color:var(--accent);cursor:pointer}
+  .todo-item .todo-text{overflow-wrap:anywhere}
+  .todo-item.done .todo-text{color:var(--muted);text-decoration:line-through}
+  .todo-item .todo-del{flex:none;width:38px;font-size:18px;color:var(--faint);border-radius:6px}
+  .todo-item .todo-del:hover{color:var(--danger);background:var(--holiday-bg)}
+  .todo-empty{padding:12px 2px 14px;font-size:14px;color:var(--muted);border-top:1px solid var(--border)}
+
+  .foot-note{margin:18px 2px 0;font-size:12.5px;color:var(--faint)}
+
+  /* ---------- Toast / dialog ---------- */
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:60;display:none;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);
+    background:#2b2620;color:#f7f1e5;border-radius:10px;padding:10px 16px;
+    font-size:14px;box-shadow:0 6px 22px rgba(0,0,0,.3);
+  }
+  .toast.show{display:flex}
+  .toast button{color:var(--amber);font-weight:700;padding:4px 2px;min-height:32px;white-space:nowrap}
+  .toast .toast-close{color:#b8ab99;font-size:17px}
+  .overlay{
+    position:fixed;inset:0;z-index:65;display:none;
+    align-items:center;justify-content:center;padding:20px;
+    background:rgba(30,24,15,.5);
+  }
+  .overlay.show{display:flex}
+  .dialog{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    max-width:400px;width:100%;padding:20px;
+  }
+  .dialog h2{margin:0 0 8px;font-size:17px;font-weight:700}
+  .dialog p{margin:0 0 18px;font-size:14.5px;color:var(--muted)}
+  .dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+
+  /* ---------- Print ---------- */
+  @media print{
+    @page{size:A4 landscape;margin:12mm}
+    :root{
+      --bg:#fff;--surface:#fff;--surface-2:#f7f1e5;--border:#d8cbb2;
+      --border-strong:#b3a284;--text:#1c1712;--muted:#554a3d;--faint:#776a59;
+      --accent:#14666b;--accent-bg:#dceeed;--today-bg:#fdf0d5;
+      --holiday:#a52a21;--holiday-bg:#fbeae7;
+    }
+    .store-0{--store:#2b6cb0;--store-soft:#e1edf9;--store-ink:#1d4e79}
+    .store-1{--store:#178a6c;--store-soft:#dcf2ea;--store-ink:#0f5f4b}
+    .store-2{--store:#c77414;--store-soft:#fbeed3;--store-ink:#8a4d08}
+    .store-3{--store:#6d5bd0;--store-soft:#e9e5fb;--store-ink:#46339e}
+    .store-4{--store:#c94f6d;--store-soft:#fbe3e9;--store-ink:#8e2f47}
+    body{background:#fff;padding:0;font-size:13px}
+    .toolbar{position:static;background:#fff;color:#1c1712}
+    .toolbar-inner{padding:0 0 10px;max-width:none}
+    .week-title p{color:#554a3d}
+    .nav-group,.toolbar .btn,.summary,.overview-head,.hint,.mobile-view,.add-btn,
+    .chip-del,.chip-grip,.todo-form,.todo-del,.clear-done,.foot-note,
+    .back-btn,.store-view-hint,
+    .toast,.overlay,.input-hint,.move-bar{display:none !important}
+    .wrap{max-width:none;padding:0}
+    .grid-card{display:block;margin-top:0}
+    body.is-store-view .grid-card{display:none}
+    body.is-store-view .store-view{display:block;margin-top:0}
+    .store-week{grid-template-columns:repeat(5,1fr)}
+    .store-day .cell{min-height:110px}
+    .cell{min-height:78px;cursor:default;box-shadow:none}
+    .todo-card{margin-top:16px}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header class="toolbar">
+  <div class="toolbar-inner">
+    <div class="week-title">
+      <h1 id="weekTitle">Vecka –</h1>
+      <p id="weekSub"></p>
+    </div>
+    <nav class="nav-group" aria-label="Veckonavigering">
+      <button type="button" id="prevWeek">‹ Föregående</button>
+      <button type="button" id="todayBtn">Idag</button>
+      <button type="button" id="nextWeek">Nästa ›</button>
+    </nav>
+    <button type="button" class="btn" id="copyPrev">Kopiera förra veckan</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="summary" id="summary" aria-label="Butiker"></section>
+
+  <div class="overview-head">
+    <h2>Vecköversikt</h2>
+    <p>Alla butiker, måndag–fredag. Tryck på en butik längst upp för att se bara den butiken. Dra ett namn i handtaget ⠿ till en annan butik eller dag — eller tryck på handtaget och sedan på rutan dit namnet ska.</p>
+  </div>
+
+  <p class="hint" id="emptyHint" hidden></p>
+
+  <section class="grid-card" aria-label="Veckoschema">
+    <div class="grid" id="desktopGrid"></div>
+  </section>
+
+  <section class="mobile-view" aria-label="Veckoschema, alla dagar">
+    <div class="day-jump" id="dayJump" aria-label="Hoppa till dag"></div>
+    <div id="mobileDays"></div>
+  </section>
+
+  <section class="store-view" id="storeView" aria-label="Butikens vecka">
+    <div class="store-view-head" id="storeViewHead">
+      <button type="button" class="back-btn" id="backToOverview">‹ Alla butiker</button>
+      <h2 class="store-view-title" id="storeViewTitle"></h2>
+    </div>
+    <p class="store-view-hint">Tryck i en dag för att lägga till ett namn. Dra ett namn i handtaget ⠿ till en annan dag — eller tryck på handtaget och sedan på dagen dit namnet ska.</p>
+    <div class="store-week" id="storeWeek"></div>
+  </section>
+
+  <section class="todo-card" aria-label="Att göra">
+    <div class="todo-head">
+      <h2>Att göra</h2>
+      <span class="todo-count" id="todoCount"></span>
+      <button type="button" class="clear-done" id="clearDone" hidden>Ta bort klara</button>
+    </div>
+    <form class="todo-form" id="todoForm">
+      <input type="text" id="todoInput" placeholder="Lägg till uppgift…" autocomplete="off" aria-label="Ny uppgift">
+      <button type="submit" class="btn btn-primary">Lägg till</button>
+    </form>
+    <ul class="todo-list" id="todoList"></ul>
+  </section>
+
+  <p class="foot-note">Schemat sparas i webbläsaren på den här enheten och delas inte automatiskt med andra.</p>
+</main>
+
+<datalist id="nameSuggestions"></datalist>
+
+<div class="move-bar" id="moveBar" role="status" hidden>
+  <span id="moveBarText"></span>
+  <button type="button" id="moveCancel">Avbryt</button>
+</div>
+
+<div class="toast" id="toast" role="status">
+  <span id="toastText"></span>
+  <button type="button" id="toastUndo">Ångra</button>
+  <button type="button" class="toast-close" id="toastClose" aria-label="Stäng">×</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogText">
+    <h2 id="dialogTitle">Kopiera förra veckan?</h2>
+    <p id="dialogText"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="dialogCancel">Avbryt</button>
+      <button type="button" class="btn btn-primary" id="dialogConfirm">Kopiera</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "bemanning_avskalad_v1";
+  var STORES = ["Barkarby","Sickla","Bromma","Norsborg","Länna"];
+  var DAY_NAMES = ["Måndag","Tisdag","Onsdag","Torsdag","Fredag"];
+  var DAY_SHORT = ["Mån","Tis","Ons","Tor","Fre"];
+  var MONTHS = ["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"];
+
+  var state = { shifts: [], todos: [] };
+  var currentMonday = getMonday(new Date());
+  var editing = null;      // {store, date, shiftId|null}
+  var draft = "";
+  var suppressBlur = false;
+  var undoSnapshot = null;
+  var toastTimer = null;
+  var pendingCopy = null;
+  var movingId = null;     // namn som väntar på ny ruta (tryck för att flytta)
+  var viewStore = null;    // butik med egen vy, eller null för översikten med alla butiker
+
+  /* ---------- Datum ---------- */
+  function toIso(d){
+    var m = String(d.getMonth()+1), day = String(d.getDate());
+    if(m.length<2) m = "0"+m;
+    if(day.length<2) day = "0"+day;
+    return d.getFullYear()+"-"+m+"-"+day;
+  }
+  function addDays(date, n){
+    var d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    d.setDate(d.getDate()+n);
+    return d;
+  }
+  function getMonday(date){
+    var d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    var day = d.getDay();
+    d.setDate(d.getDate() - day + (day===0 ? -6 : 1));
+    return d;
+  }
+  function isoWeek(date){
+    var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    var dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    var yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+    return Math.ceil((((d - yearStart)/86400000)+1)/7);
+  }
+  function weekDates(monday){
+    var out = [];
+    for(var i=0;i<5;i++) out.push(addDays(monday,i));
+    return out;
+  }
+  function rangeLabel(monday){
+    var fri = addDays(monday,4);
+    if(monday.getMonth()===fri.getMonth() && monday.getFullYear()===fri.getFullYear()){
+      return monday.getDate()+"–"+fri.getDate()+" "+MONTHS[monday.getMonth()]+" "+monday.getFullYear();
+    }
+    if(monday.getFullYear()===fri.getFullYear()){
+      return monday.getDate()+" "+MONTHS[monday.getMonth()]+" – "+fri.getDate()+" "+MONTHS[fri.getMonth()]+" "+fri.getFullYear();
+    }
+    return monday.getDate()+" "+MONTHS[monday.getMonth()]+" "+monday.getFullYear()+" – "+
+           fri.getDate()+" "+MONTHS[fri.getMonth()]+" "+fri.getFullYear();
+  }
+  function dayNameForIso(iso){
+    var p = iso.split("-");
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    var idx = d.getDay()-1;
+    return (idx>=0 && idx<5) ? DAY_NAMES[idx].toLowerCase() : iso;
+  }
+
+  /* ---------- Svenska helgdagar ---------- */
+  function easter(year){
+    var a=year%19, b=Math.floor(year/100), c=year%100;
+    var d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25);
+    var g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30;
+    var i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7;
+    var m=Math.floor((a+11*h+22*l)/451);
+    var month=Math.floor((h+l-7*m+114)/31)-1;
+    var day=((h+l-7*m+114)%31)+1;
+    return new Date(year,month,day);
+  }
+  var holidayCache = {};
+  function holidaysFor(year){
+    if(holidayCache[year]) return holidayCache[year];
+    var map = {};
+    map[year+"-01-01"]="Nyårsdagen";
+    map[year+"-01-06"]="Trettondedag jul";
+    map[year+"-05-01"]="Första maj";
+    map[year+"-06-06"]="Nationaldagen";
+    map[year+"-12-24"]="Julafton";
+    map[year+"-12-25"]="Juldagen";
+    map[year+"-12-26"]="Annandag jul";
+    map[year+"-12-31"]="Nyårsafton";
+    var e = easter(year);
+    map[toIso(addDays(e,-2))]="Långfredagen";
+    map[toIso(addDays(e,1))]="Annandag påsk";
+    map[toIso(addDays(e,39))]="Kristi himmelsfärd";
+    for(var d=19; d<=25; d++){
+      var cand = new Date(year,5,d);
+      if(cand.getDay()===5){
+        map[toIso(cand)]="Midsommarafton";
+        map[toIso(addDays(cand,1))]="Midsommardagen";
+        break;
+      }
+    }
+    holidayCache[year]=map;
+    return map;
+  }
+  function holiday(date){
+    return holidaysFor(date.getFullYear())[toIso(date)] || null;
+  }
+
+  /* ---------- Lagring ---------- */
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed && Array.isArray(parsed.shifts) && Array.isArray(parsed.todos)){
+          state = parsed;
+          return;
+        }
+      }
+    }catch(e){}
+    state = { shifts: [], todos: [] };
+  }
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function uid(prefix){
+    return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+  }
+  function esc(s){
+    return String(s==null?"":s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function countLabel(n){
+    return String(n);
+  }
+  function storeClass(store){
+    var i = STORES.indexOf(store);
+    return "store-"+(i<0 ? 0 : i);
+  }
+  function findShift(id){
+    return state.shifts.filter(function(s){ return s.id===id; })[0] || null;
+  }
+
+  /* ---------- Datahjälp ---------- */
+  function shiftsFor(store, iso){
+    return state.shifts.filter(function(s){ return s.store===store && s.date===iso; });
+  }
+  function weekShiftCount(monday){
+    var isos = weekDates(monday).map(toIso);
+    return state.shifts.filter(function(s){ return isos.indexOf(s.date)!==-1; }).length;
+  }
+  function storeWeekCount(store, monday){
+    var isos = weekDates(monday).map(toIso);
+    return state.shifts.filter(function(s){
+      return s.store===store && isos.indexOf(s.date)!==-1;
+    }).length;
+  }
+  /* ---------- Rendering ---------- */
+  function chipHtml(sh){
+    if(editing && editing.shiftId===sh.id) return inputHtml();
+    return '<div class="chip '+storeClass(sh.store)+(movingId===sh.id?" is-moving":"")+'" data-shift="'+esc(sh.id)+'">'+
+      '<button type="button" class="chip-grip" data-move="'+esc(sh.id)+'" '+
+        'aria-label="Flytta '+esc(sh.name)+' — dra, eller tryck och välj ny ruta" '+
+        'title="Dra till en annan butik eller dag, eller tryck för att flytta">⠿</button>'+
+      '<button type="button" class="chip-name" data-edit="'+esc(sh.id)+'" title="Tryck för att ändra namnet">'+esc(sh.name)+'</button>'+
+      '<button type="button" class="chip-del" data-del="'+esc(sh.id)+'" aria-label="Ta bort '+esc(sh.name)+'">×</button>'+
+    '</div>';
+  }
+  function inputHtml(){
+    return '<input type="text" class="name-input" list="nameSuggestions" '+
+      'placeholder="Namn…" autocomplete="off" autocapitalize="words" '+
+      'aria-label="Namn" value="'+esc(draft)+'">'+
+      '<span class="input-hint">Enter sparar · Esc avbryter</span>';
+  }
+  function cellInner(store, iso){
+    var html = shiftsFor(store,iso).map(chipHtml).join("");
+    if(editing && editing.store===store && editing.date===iso && !editing.shiftId){
+      html += inputHtml();
+    }else if(!editing || editing.store!==store || editing.date!==iso){
+      html += '<button type="button" class="add-btn" data-add data-store="'+esc(store)+'" data-date="'+iso+'">+ Lägg till</button>';
+    }
+    return html;
+  }
+
+  function render(){
+    var dates = weekDates(currentMonday);
+    var todayIso = toIso(new Date());
+    var total = weekShiftCount(currentMonday);
+
+    document.getElementById("weekTitle").textContent = "Vecka "+isoWeek(currentMonday);
+    document.getElementById("weekSub").textContent = rangeLabel(currentMonday);
+
+    document.body.classList.toggle("is-store-view", !!viewStore);
+
+    /* Butiker längst upp: tryck för att öppna butikens egen vy */
+    document.getElementById("summary").innerHTML = STORES.map(function(store){
+      var active = viewStore===store;
+      return '<button type="button" class="summary-card '+storeClass(store)+(active?" is-active":"")+'"'+
+        ' data-store-view="'+esc(store)+'" aria-pressed="'+active+'"'+
+        ' aria-label="Visa bara '+esc(store)+' den här veckan">'+
+        '<span class="s-name"><span class="s-dot"></span>'+esc(store)+'</span>'+
+        '<span class="s-chevron" aria-hidden="true">›</span></button>';
+    }).join("");
+
+    var hint = document.getElementById("emptyHint");
+    if(viewStore){
+      if(storeWeekCount(viewStore, currentMonday)===0){
+        var storePrev = storeWeekCount(viewStore, addDays(currentMonday,-7));
+        hint.innerHTML = "<strong>Tomt i "+esc(viewStore)+" den här veckan ännu.</strong>"+
+          (storePrev>0 ? " Kopiera förra veckan med knappen längst upp, eller lägg till namn nedan." : "");
+        hint.hidden = false;
+      }else{
+        hint.hidden = true;
+      }
+    }else if(total===0){
+      var prevCount = weekShiftCount(addDays(currentMonday,-7));
+      hint.innerHTML = "<strong>Tomt den här veckan ännu.</strong> Tryck i en ruta för att lägga till ett namn"+
+        (prevCount>0 ? ", eller kopiera förra veckan ("+countLabel(prevCount)+")." : ".");
+      hint.hidden = false;
+    }else{
+      hint.hidden = true;
+    }
+
+    /* Desktop: matris butik × dag */
+    var html = '<div class="head-cell"><span class="store-head">Butik</span></div>';
+    dates.forEach(function(d,i){
+      var iso = toIso(d), hol = holiday(d), isToday = iso===todayIso;
+      var meta = [];
+      if(isToday) meta.push('<span class="today-pill">Idag</span>');
+      if(hol) meta.push('<span class="holiday-name">'+esc(hol)+'</span>');
+      html += '<div class="day-head'+(isToday?" is-today":"")+(hol?" is-holiday":"")+'">'+
+        '<span class="day-name">'+DAY_NAMES[i]+'</span>'+
+        '<span class="day-date">'+d.getDate()+"/"+(d.getMonth()+1)+'</span>'+
+        (meta.length ? '<span class="day-meta">'+meta.join(" · ")+'</span>' : "")+'</div>';
+    });
+    STORES.forEach(function(store){
+      html += '<div class="store-cell '+storeClass(store)+'">'+
+        '<span class="store-name"><span class="s-dot"></span>'+esc(store)+'</span></div>';
+      dates.forEach(function(d){
+        var iso = toIso(d), hol = holiday(d), isToday = iso===todayIso;
+        html += '<div class="cell '+storeClass(store)+(isToday?" is-today":"")+(hol?" is-holiday":"")+'" '+
+          'data-cell data-store="'+esc(store)+'" data-date="'+iso+'">'+
+          cellInner(store,iso)+'</div>';
+      });
+    });
+    document.getElementById("desktopGrid").innerHTML = html;
+
+    /* Mobil: hoppa-till-dag + alla dagar staplade */
+    document.getElementById("dayJump").innerHTML = dates.map(function(d,i){
+      var iso = toIso(d), hol = holiday(d), isToday = iso===todayIso;
+      return '<button type="button" data-jump="'+i+'"'+
+        ' class="'+(isToday?"is-today":"")+(hol?" is-holiday":"")+'"'+
+        ' aria-label="Hoppa till '+DAY_NAMES[i]+(isToday?" (idag)":"")+'">'+
+        '<span class="j-day">'+DAY_SHORT[i]+'</span>'+
+        '<span class="j-date">'+d.getDate()+"/"+(d.getMonth()+1)+'</span></button>';
+    }).join("");
+
+    document.getElementById("mobileDays").innerHTML = dates.map(function(d,i){
+      var iso = toIso(d), hol = holiday(d), isToday = iso===todayIso;
+      var rows = STORES.map(function(store){
+        return '<div class="store-row '+storeClass(store)+(hol?" is-holiday":"")+'" '+
+          'data-cell data-store="'+esc(store)+'" data-date="'+iso+'">'+
+          '<div class="store-row-label">'+
+            '<span class="store-name"><span class="s-dot"></span>'+esc(store)+'</span></div>'+
+          '<div class="store-row-body"><div class="chips">'+cellInner(store,iso)+'</div></div>'+
+        '</div>';
+      }).join("");
+      return '<section class="day-section'+(isToday?" is-today":"")+'" id="day-'+i+'">'+
+        '<div class="day-section-head">'+
+          '<span class="ds-name">'+DAY_NAMES[i]+'</span>'+
+          '<span class="ds-date">'+d.getDate()+" "+MONTHS[d.getMonth()]+'</span>'+
+          (isToday ? '<span class="today-pill">Idag</span>' : "")+
+          (hol ? '<span class="holiday-name">'+esc(hol)+'</span>' : "")+
+        '</div>'+rows+'</section>';
+    }).join("");
+
+    /* Egen vy: bara vald butik, hela veckan måndag–fredag */
+    if(viewStore){
+      document.getElementById("storeViewHead").className =
+        "store-view-head "+storeClass(viewStore);
+      document.getElementById("storeViewTitle").innerHTML =
+        '<span class="s-dot"></span>'+esc(viewStore);
+      document.getElementById("storeWeek").innerHTML = dates.map(function(d,i){
+        var iso = toIso(d), hol = holiday(d), isToday = iso===todayIso;
+        var meta = [];
+        if(isToday) meta.push('<span class="today-pill">Idag</span>');
+        if(hol) meta.push('<span class="holiday-name">'+esc(hol)+'</span>');
+        return '<section class="store-day'+(isToday?" is-today":"")+'" aria-label="'+DAY_NAMES[i]+' i '+esc(viewStore)+'">'+
+          '<div class="day-head'+(isToday?" is-today":"")+(hol?" is-holiday":"")+'">'+
+            '<span class="day-name">'+DAY_NAMES[i]+'</span>'+
+            '<span class="day-date">'+d.getDate()+" "+MONTHS[d.getMonth()]+'</span>'+
+            (meta.length ? '<span class="day-meta">'+meta.join(" · ")+'</span>' : "")+
+          '</div>'+
+          '<div class="cell '+storeClass(viewStore)+(isToday?" is-today":"")+(hol?" is-holiday":"")+'" '+
+            'data-cell data-store="'+esc(viewStore)+'" data-date="'+iso+'">'+
+            cellInner(viewStore,iso)+'</div>'+
+        '</section>';
+      }).join("");
+    }
+
+    /* Namnförslag */
+    var names = {};
+    state.shifts.forEach(function(s){ names[s.name]=true; });
+    document.getElementById("nameSuggestions").innerHTML =
+      Object.keys(names).sort(function(a,b){ return a.localeCompare(b,"sv"); })
+        .map(function(n){ return '<option value="'+esc(n)+'">'; }).join("");
+
+    renderMoveBar();
+    renderTodos();
+
+    if(editing) focusInput();
+  }
+
+  function renderMoveBar(){
+    var bar = document.getElementById("moveBar");
+    var sh = movingId ? findShift(movingId) : null;
+    document.body.classList.toggle("is-moving", !!sh);
+    if(!sh){ bar.hidden = true; movingId = null; return; }
+    document.getElementById("moveBarText").textContent = viewStore
+      ? "Flyttar "+sh.name+" — tryck på dagen dit namnet ska."
+      : "Flyttar "+sh.name+" — tryck på butiken och dagen dit namnet ska.";
+    bar.hidden = false;
+  }
+
+  function focusInput(){
+    /* Samma ruta ritas i översikten (desktop/mobil) och i butiksvyn;
+       fokusera den kopia som faktiskt syns. */
+    var inputs = document.querySelectorAll(".name-input");
+    for(var i=0;i<inputs.length;i++){
+      if(inputs[i].getClientRects().length){
+        suppressBlur = true;
+        inputs[i].focus();
+        inputs[i].setSelectionRange(inputs[i].value.length, inputs[i].value.length);
+        suppressBlur = false;
+        return;
+      }
+    }
+  }
+
+  /* ---------- Redigering av namn ---------- */
+  function flushEditing(){
+    if(!editing) return;
+    if(draft.trim()){ commitInput(false); }
+    else { editing = null; draft = ""; }
+  }
+  function startAdd(store, date){
+    if(editing && !editing.shiftId && editing.store===store && editing.date===date) return;
+    flushEditing();
+    movingId = null;
+    editing = { store: store, date: date, shiftId: null };
+    draft = "";
+    render();
+  }
+  function startEdit(shiftId){
+    var sh = findShift(shiftId);
+    if(!sh) return;
+    if(editing && editing.shiftId===shiftId) return;
+    flushEditing();
+    movingId = null;
+    editing = { store: sh.store, date: sh.date, shiftId: sh.id };
+    draft = sh.name;
+    render();
+  }
+  function commitInput(keepOpen){
+    if(!editing) return;
+    var name = draft.trim();
+    if(editing.shiftId){
+      var sh = findShift(editing.shiftId);
+      if(sh && name) sh.name = name;
+      editing = null; draft = "";
+      save(); render();
+      return;
+    }
+    if(name){
+      state.shifts.push({ id: uid("sh"), store: editing.store, date: editing.date, name: name });
+      save();
+    }
+    draft = "";
+    if(!keepOpen) editing = null;
+    render();
+  }
+  function cancelInput(){
+    editing = null; draft = "";
+    render();
+  }
+  function removeShift(id){
+    var sh = findShift(id);
+    if(!sh) return;
+    snapshot();
+    state.shifts = state.shifts.filter(function(s){ return s.id!==id; });
+    if(editing && editing.shiftId===id){ editing=null; draft=""; }
+    if(movingId===id) movingId = null;
+    save(); render();
+    showToast("Tog bort "+sh.name+" från "+sh.store+".", true);
+  }
+
+  /* ---------- Flytta namn (dra eller tryck) ---------- */
+  function moveShift(id, store, date){
+    var sh = findShift(id);
+    movingId = null;
+    if(!sh){ render(); return; }
+    if(sh.store===store && sh.date===date){ render(); return; }
+    snapshot();
+    sh.store = store;
+    sh.date = date;
+    save(); render();
+    showToast("Flyttade "+sh.name+" till "+store+", "+dayNameForIso(date)+".", true);
+  }
+  function toggleMove(id){
+    flushEditing();
+    movingId = (movingId===id) ? null : id;
+    render();
+  }
+
+  /* ---------- Kopiera förra veckan ---------- */
+  function copyPlan(){
+    var prevMonday = addDays(currentMonday,-7);
+    var prevDates = weekDates(prevMonday).map(toIso);
+    var curDates = weekDates(currentMonday).map(toIso);
+    /* I en butiks egen vy kopieras bara den butiken. */
+    var prev = state.shifts.filter(function(s){
+      return prevDates.indexOf(s.date)!==-1 && (!viewStore || s.store===viewStore);
+    });
+    var toAdd = [];
+    prev.forEach(function(s){
+      var targetDate = curDates[prevDates.indexOf(s.date)];
+      var duplicate = state.shifts.some(function(x){
+        return x.store===s.store && x.date===targetDate && x.name===s.name;
+      }) || toAdd.some(function(x){
+        return x.store===s.store && x.date===targetDate && x.name===s.name;
+      });
+      if(!duplicate) toAdd.push({ id: uid("sh"), store: s.store, date: targetDate, name: s.name });
+    });
+    return { prevCount: prev.length, toAdd: toAdd, skipped: prev.length - toAdd.length };
+  }
+  function doCopy(plan){
+    snapshot();
+    state.shifts = state.shifts.concat(plan.toAdd);
+    save(); render();
+    var msg = "Kopierade "+countLabel(plan.toAdd.length)+
+      (viewStore ? " till "+viewStore : "")+" från förra veckan.";
+    if(plan.skipped>0) msg += " "+plan.skipped+" fanns redan och hoppades över.";
+    showToast(msg, true);
+  }
+  function onCopyClick(){
+    editing = null; draft = ""; movingId = null;
+    var plan = copyPlan();
+    if(plan.prevCount===0){
+      render();
+      showToast(viewStore
+        ? "Förra veckan är tom i "+viewStore+" – inget att kopiera."
+        : "Förra veckan är tom – inget att kopiera.", false);
+      return;
+    }
+    if(plan.toAdd.length===0){
+      render();
+      showToast(viewStore
+        ? "Allt från förra veckan i "+viewStore+" finns redan den här veckan."
+        : "Allt från förra veckan finns redan den här veckan.", false);
+      return;
+    }
+    var current = viewStore
+      ? storeWeekCount(viewStore, currentMonday)
+      : weekShiftCount(currentMonday);
+    if(current>0){
+      pendingCopy = plan;
+      document.getElementById("dialogText").textContent =
+        "Den här veckan har redan "+countLabel(current)+
+        (viewStore ? " i "+viewStore : "")+". Kopieringen lägger till "+
+        countLabel(plan.toAdd.length)+" från förra veckan"+
+        (viewStore ? " i "+viewStore : "")+
+        (plan.skipped>0 ? " ("+plan.skipped+" som redan finns hoppas över)" : "")+
+        " och tar inte bort något.";
+      document.getElementById("overlay").classList.add("show");
+      document.getElementById("dialogConfirm").focus();
+      render();
+    }else{
+      doCopy(plan);
+    }
+  }
+
+  /* ---------- Ångra / toast ---------- */
+  function snapshot(){
+    undoSnapshot = JSON.stringify(state);
+  }
+  function showToast(text, canUndo){
+    var toast = document.getElementById("toast");
+    document.getElementById("toastText").textContent = text;
+    document.getElementById("toastUndo").style.display = canUndo ? "" : "none";
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 8000);
+  }
+  function hideToast(){
+    document.getElementById("toast").classList.remove("show");
+    clearTimeout(toastTimer);
+  }
+
+  /* ---------- Att göra ---------- */
+  function renderTodos(){
+    var remaining = state.todos.filter(function(t){ return !t.done; }).length;
+    var doneCount = state.todos.length - remaining;
+    document.getElementById("todoCount").textContent =
+      state.todos.length===0 ? "" : remaining===0 ? "Allt klart" : remaining+" kvar";
+    document.getElementById("clearDone").hidden = doneCount===0;
+    var list = document.getElementById("todoList");
+    if(state.todos.length===0){
+      list.innerHTML = '<li class="todo-empty">Inga uppgifter ännu.</li>';
+      return;
+    }
+    list.innerHTML = state.todos.map(function(t){
+      return '<li class="todo-item'+(t.done?" done":"")+'">'+
+        '<label><input type="checkbox" data-todo="'+esc(t.id)+'"'+(t.done?" checked":"")+'>'+
+        '<span class="todo-text">'+esc(t.text)+'</span></label>'+
+        '<button type="button" class="todo-del" data-todo-del="'+esc(t.id)+'" aria-label="Ta bort uppgiften">×</button>'+
+      '</li>';
+    }).join("");
+  }
+
+  /* ---------- Butiksvy / översikt ---------- */
+  function openStore(store){
+    if(viewStore===store) return;
+    flushEditing();
+    movingId = null;
+    viewStore = store;
+    render();
+    window.scrollTo(0,0);
+  }
+  function closeStore(){
+    flushEditing();
+    movingId = null;
+    viewStore = null;
+    render();
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- Händelser ---------- */
+  document.getElementById("prevWeek").addEventListener("click", function(){
+    flushEditing(); movingId = null; currentMonday = addDays(currentMonday,-7); render();
+  });
+  document.getElementById("nextWeek").addEventListener("click", function(){
+    flushEditing(); movingId = null; currentMonday = addDays(currentMonday,7); render();
+  });
+  document.getElementById("todayBtn").addEventListener("click", function(){
+    currentMonday = getMonday(new Date());
+    flushEditing(); movingId = null; render();
+    var day = new Date().getDay();
+    if(day>=1 && day<=5 && window.matchMedia("(max-width:720px)").matches){
+      var el = document.getElementById("day-"+(day-1));
+      if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  });
+  document.getElementById("copyPrev").addEventListener("click", onCopyClick);
+  document.getElementById("backToOverview").addEventListener("click", closeStore);
+  document.getElementById("moveCancel").addEventListener("click", function(){
+    movingId = null; render();
+  });
+
+  document.getElementById("dialogCancel").addEventListener("click", function(){
+    pendingCopy = null;
+    document.getElementById("overlay").classList.remove("show");
+  });
+  document.getElementById("dialogConfirm").addEventListener("click", function(){
+    document.getElementById("overlay").classList.remove("show");
+    if(pendingCopy){ var plan = pendingCopy; pendingCopy=null; doCopy(plan); }
+  });
+  document.getElementById("overlay").addEventListener("click", function(e){
+    if(e.target===this){ pendingCopy=null; this.classList.remove("show"); }
+  });
+
+  document.getElementById("toastUndo").addEventListener("click", function(){
+    if(undoSnapshot){
+      state = JSON.parse(undoSnapshot);
+      undoSnapshot = null;
+      editing=null; draft=""; movingId=null;
+      save(); render();
+    }
+    hideToast();
+  });
+  document.getElementById("toastClose").addEventListener("click", hideToast);
+
+  document.addEventListener("click", function(e){
+    var storeCard = e.target.closest("[data-store-view]");
+    if(storeCard){ openStore(storeCard.getAttribute("data-store-view")); return; }
+
+    var jump = e.target.closest("[data-jump]");
+    if(jump){
+      var el = document.getElementById("day-"+jump.getAttribute("data-jump"));
+      if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+      return;
+    }
+
+    /* Handtaget hanteras av pointer-händelserna nedan;
+       klick med detail 0 kommer från tangentbordet. */
+    var grip = e.target.closest("[data-move]");
+    if(grip){
+      if(e.detail===0) toggleMove(grip.getAttribute("data-move"));
+      return;
+    }
+
+    var del = e.target.closest("[data-del]");
+    if(del){ removeShift(del.getAttribute("data-del")); return; }
+
+    /* I flyttläge betyder ett tryck i en ruta: släpp namnet här. */
+    if(movingId){
+      var target = e.target.closest("[data-cell]");
+      if(target){
+        moveShift(movingId, target.getAttribute("data-store"), target.getAttribute("data-date"));
+        return;
+      }
+    }
+
+    var editBtn = e.target.closest("[data-edit]");
+    if(editBtn){ startEdit(editBtn.getAttribute("data-edit")); return; }
+
+    var add = e.target.closest("[data-add]");
+    if(add){ startAdd(add.getAttribute("data-store"), add.getAttribute("data-date")); return; }
+
+    var cell = e.target.closest("[data-cell]");
+    if(cell && !e.target.closest(".chip") && !e.target.closest(".name-input")){
+      startAdd(cell.getAttribute("data-store"), cell.getAttribute("data-date"));
+    }
+  });
+
+  document.addEventListener("input", function(e){
+    if(e.target.classList.contains("name-input")) draft = e.target.value;
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.target.classList && e.target.classList.contains("name-input")){
+      if(e.key==="Enter"){ e.preventDefault(); commitInput(true); }
+      else if(e.key==="Escape"){ e.preventDefault(); cancelInput(); }
+    }else if(e.key==="Escape"){
+      document.getElementById("overlay").classList.remove("show");
+      pendingCopy = null;
+      if(movingId){ movingId = null; render(); }
+    }
+  });
+  document.addEventListener("focusout", function(e){
+    if(suppressBlur) return;
+    if(e.target.classList && e.target.classList.contains("name-input") && editing){
+      var target = e.target, current = editing;
+      /* Låt klick på × eller annat hinna registreras först.
+         Ignorera blur från ett fält som redan ersatts vid omritning (t.ex. efter Enter). */
+      setTimeout(function(){
+        if(editing===current && target.isConnected) commitInput(false);
+      }, 120);
+    }
+  });
+
+  /* ---------- Dra med pekare (mus + touch) ---------- */
+  var pendingDrag = null;  // {id, pointerId, startX, startY, grip}
+  var dragState = null;    // {id, ghost, dropCell, lastY, scrollTimer}
+
+  function cellAt(x, y){
+    var el = document.elementFromPoint(x, y);
+    return el && el.closest ? el.closest("[data-cell]") : null;
+  }
+  function clearDropHighlight(){
+    var active = document.querySelectorAll("[data-cell].drop-active");
+    for(var i=0;i<active.length;i++) active[i].classList.remove("drop-active");
+  }
+  function endDragVisual(){
+    if(!dragState) return;
+    clearInterval(dragState.scrollTimer);
+    if(dragState.ghost.parentNode) dragState.ghost.parentNode.removeChild(dragState.ghost);
+    clearDropHighlight();
+    var sources = document.querySelectorAll(".chip.is-drag-source");
+    for(var i=0;i<sources.length;i++) sources[i].classList.remove("is-drag-source");
+    dragState = null;
+  }
+  function startDrag(e){
+    var sh = findShift(pendingDrag.id);
+    if(!sh){ pendingDrag = null; return; }
+    flushEditing();
+    movingId = null;
+    var ghost = document.createElement("div");
+    ghost.className = "drag-ghost "+storeClass(sh.store);
+    ghost.textContent = sh.name;
+    document.body.appendChild(ghost);
+    var chips = document.querySelectorAll('[data-shift="'+sh.id+'"]');
+    for(var i=0;i<chips.length;i++) chips[i].classList.add("is-drag-source");
+    dragState = { id: sh.id, ghost: ghost, dropCell: null, lastY: e.clientY, scrollTimer: null };
+    dragState.scrollTimer = setInterval(function(){
+      if(!dragState) return;
+      if(dragState.lastY < 90) window.scrollBy(0,-14);
+      else if(dragState.lastY > window.innerHeight-90) window.scrollBy(0,14);
+    }, 50);
+    updateDrag(e);
+  }
+  function updateDrag(e){
+    if(!dragState) return;
+    dragState.lastY = e.clientY;
+    dragState.ghost.style.transform =
+      "translate("+(e.clientX+14)+"px,"+(e.clientY-18)+"px) rotate(-2deg)";
+    var cell = cellAt(e.clientX, e.clientY);
+    if(cell!==dragState.dropCell){
+      clearDropHighlight();
+      dragState.dropCell = cell;
+      if(cell) cell.classList.add("drop-active");
+    }
+  }
+
+  document.addEventListener("pointerdown", function(e){
+    var grip = e.target.closest ? e.target.closest("[data-move]") : null;
+    if(!grip || (e.pointerType==="mouse" && e.button!==0)) return;
+    pendingDrag = {
+      id: grip.getAttribute("data-move"),
+      pointerId: e.pointerId,
+      startX: e.clientX, startY: e.clientY,
+      grip: grip
+    };
+    try{ grip.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  document.addEventListener("pointermove", function(e){
+    if(!pendingDrag || e.pointerId!==pendingDrag.pointerId) return;
+    if(!dragState){
+      var dx = e.clientX-pendingDrag.startX, dy = e.clientY-pendingDrag.startY;
+      if(dx*dx+dy*dy < 64) return;   // under tröskeln: fortfarande ett tryck
+      startDrag(e);
+    }
+    e.preventDefault();
+    updateDrag(e);
+  });
+  function finishPointer(e, cancelled){
+    if(!pendingDrag || e.pointerId!==pendingDrag.pointerId) return;
+    var id = pendingDrag.id;
+    pendingDrag = null;
+    if(dragState){
+      var cell = cancelled ? null : (dragState.dropCell || cellAt(e.clientX, e.clientY));
+      endDragVisual();
+      if(cell) moveShift(id, cell.getAttribute("data-store"), cell.getAttribute("data-date"));
+      else render();
+    }else if(!cancelled){
+      toggleMove(id);   // enkelt tryck på handtaget: plocka upp / lägg ner
+    }
+  }
+  document.addEventListener("pointerup", function(e){ finishPointer(e,false); });
+  document.addEventListener("pointercancel", function(e){ finishPointer(e,true); });
+
+  /* Att göra */
+  document.getElementById("todoForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = document.getElementById("todoInput");
+    var text = input.value.trim();
+    if(!text) return;
+    state.todos.unshift({ id: uid("td"), text: text, done: false });
+    input.value = "";
+    save(); renderTodos();
+    input.focus();
+  });
+  document.getElementById("todoList").addEventListener("change", function(e){
+    var id = e.target.getAttribute("data-todo");
+    if(!id) return;
+    var t = state.todos.filter(function(x){ return x.id===id; })[0];
+    if(t){ t.done = e.target.checked; save(); renderTodos(); }
+  });
+  document.getElementById("todoList").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-todo-del]");
+    if(!btn) return;
+    var id = btn.getAttribute("data-todo-del");
+    var t = state.todos.filter(function(x){ return x.id===id; })[0];
+    snapshot();
+    state.todos = state.todos.filter(function(x){ return x.id!==id; });
+    save(); renderTodos();
+    if(t) showToast("Tog bort uppgiften ”"+t.text+"”.", true);
+  });
+  document.getElementById("clearDone").addEventListener("click", function(){
+    var n = state.todos.filter(function(t){ return t.done; }).length;
+    snapshot();
+    state.todos = state.todos.filter(function(t){ return !t.done; });
+    save(); renderTodos();
+    showToast("Tog bort "+n+" klara uppgifter.", true);
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
